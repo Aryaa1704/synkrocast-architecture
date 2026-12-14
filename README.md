@@ -1,13 +1,7 @@
-# Synkrocast — Public Architecture & Documentation Showcase
+# ⚡ Synkrocast — Architecture & Documentation Showcase
 
-> **Notice:** This is a **public architecture & documentation showcase** for **[Synkrocast](https://synkrocast.dev)**.
-> **No proprietary source code is included in this repository.** The production codebase is maintained in a private repository.
-
----
-
-## Overview
-
-**Synkrocast** is a multi-tenant social media publishing engine, creator studio, and developer API platform built for creators, agencies, and engineering teams.
+> **Notice:** This is the **public architecture & product overview repository** for **[Synkrocast](https://synkrocast.dev)**.
+> **No proprietary source code or installation scripts are included here.** The production codebase is maintained in a private repository.
 
 - **Live Platform:** https://synkrocast.dev
 - **Interactive Docs:** https://docs.synkrocast.dev
@@ -15,30 +9,53 @@
 
 ---
 
-## High-Level Architecture
+## 🌟 What is Synkrocast?
 
-```text
-synkrocast/
-├── src/
-│   ├── adapters/        # Platform publishing adapters (YouTube, Instagram, LinkedIn, X, etc.)
-│   ├── api/             # Express REST API, Studio & Console dashboards, MCP server
-│   ├── auth/            # Scrypt + Pepper auth, Email OTP, AES-256-GCM OAuth 2.0 PKCE vault
-│   ├── db/              # PostgreSQL & Redis persistence layer
-│   ├── queue/           # Scheduled post & async job workers
-│   └── utils/           # Cloudflare R2 presigned streaming, Wallet & AI Waterfall routing
-├── public/              # Static assets & favicons
-└── docker-compose.yml   # Containerized production stack (App, Redis, n8n, Nginx)
-```
+**Synkrocast** is a high-performance, multi-tenant social media & commerce publishing, scheduling, and analytics engine (`https://synkrocast.dev`). It provides unified REST endpoints (`/v1/...`), a **built-in Model Context Protocol (MCP) Server (`/mcp`)**, **1-click multi-account OAuth across 22+ platforms**, and a modern Studio & Console Dashboard.
 
 ---
 
-## Core Tech Stack
+## 🚀 Key Features
 
-- **Runtime & Backend:** Node.js, TypeScript, Express
-- **Database & Cache:** PostgreSQL, Redis
-- **Storage & Media:** Cloudflare R2 (presigned direct uploads & zero-retention auto-purge)
-- **Payments & Billing:** Razorpay, PayPal, Pay-per-post Wallet
-- **Infrastructure:** Docker, Docker Compose, Nginx, Linux VPS
+* **1-Click Multi-Account OAuth**: Connect multiple accounts per platform (YouTube, Instagram, Facebook, LinkedIn, X/Twitter, Threads, Bluesky AT Protocol, Pinterest, Reddit, Snapchat, Discord, Slack, Google Business Profile, Google Ads, Shopify, Wix Studio, and more).
+* **Built-in MCP Server (`/mcp`)**: Standards-compliant Model Context Protocol (JSON-RPC 2.0 / Streamable HTTP) endpoint enabling AI agents (Claude, Cursor, Antigravity) to list connected channels, inspect platform limits, and validate/publish posts.
+* **Plan Quotas, Wallet & Multi-Currency Billing**: Built-in SaaS tier enforcement, pay-per-post Wallet for paid APIs, and Razorpay / PayPal checkout.
+* **Multi-Tenant Profiles (`/v1/profiles`)**: Isolate connected channels, campaigns, and posts by user, client, or brand with strict authentication & `Bearer` API key isolation.
+* **Unified Publishing (`/v1/posts`)**: Publish immediately or schedule at an exact future timestamp across connected channels with a single API call.
+* **Resumable & Zero-Retention Media Pipeline**: Cloudflare R2 presigned uploads and HTTP 206 Byte-Range streaming with automatic post-publish cleanup.
+* **Real-Time Analytics (`/v1/analytics/posts/:id`)**: Live views, likes, comments, and engagement directly queried from official platform APIs.
+* **Unified Inbox & Comments (`/v1/inbox`)**: Aggregate comments across platforms in one feed, with 1-click programmatic reply dispatch.
+* **HMAC Webhooks (`/v1/webhooks`)**: Real-time event notifications (`post.published`, `post.failed`, `account.connected`) signed with SHA-256 HMAC secrets.
+* **Pre-Flight Validator (`/v1/tools/validate/post`)**: Check character limits, aspect ratios, and media constraints before posting.
+
+---
+
+## 🏗️ High-Level Architecture
+
+```text
+                       ┌─────────────────────────────────────────┐
+                       │       Client Apps / AI Agents / SDK     │
+                       └────────────────────┬────────────────────┘
+                                            │
+                                            ▼
+               ┌────────────────────────────────────────────────────────┐
+               │         Synkrocast Engine (Express + TS)               │
+               ├────────────────────────────────────────────────────────┤
+               │  • Studio Web Dashboard & Console Platforms UI         │
+               │  • MCP Server (/mcp — JSON-RPC 2.0 Streamable HTTP)    │
+               │  • Multi-Tenant Profiles (/v1/profiles)                │
+               │  • Pre-Flight Validator (/v1/tools/validate)           │
+               │  • Media Vault (Cloudflare R2 + 206 Range Stream)      │
+               │  • Job Queue & Delayed Scheduler                       │
+               │  • Real-Time Analytics (/v1/analytics)                 │
+               │  • HMAC Webhook Dispatcher (/v1/webhooks)              │
+               └───────────┬──────────────┬──────────────┬──────────────┘
+                           │              │              │
+           ┌───────────────▼┐      ┌──────▼────────┐   ┌─▼──────────────┐
+           │ YouTube Engine │      │  Meta Engine  │   │ Twitter / X v2 │
+           │ Resumable V3   │      │ rupload Reels │   │  API & UGC LI  │
+           └────────────────┘      └───────────────┘   └────────────────┘
+```
 
 ---
 
